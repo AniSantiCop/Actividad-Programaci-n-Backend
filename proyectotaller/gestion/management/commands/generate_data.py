@@ -5,7 +5,7 @@
 
 from django.core.management.base import BaseCommand
 from django.db import connection # Importar connection para resetear secuencias
-from gestion.models import Cliente, Vehiculo, Servicio, OrdenReparacion
+from gestion.models import Cliente, Vehiculo, Servicio, OrdenReparacion, Mecanico
 from datetime import date, timedelta
 import random
 
@@ -13,7 +13,7 @@ class Command(BaseCommand):
     """
     Comando de Django para generar datos de ejemplo.
     """
-    help = 'Genera 10 entradas de datos de ejemplo para los modelos Cliente, Vehiculo, Servicio y OrdenReparacion.'
+    help = 'Genera 10 entradas de datos de ejemplo para los modelos Cliente, Vehiculo, Servicio, Mecanico y OrdenReparacion.'
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -46,12 +46,13 @@ class Command(BaseCommand):
             Cliente.objects.all().delete()
             Vehiculo.objects.all().delete()
             Servicio.objects.all().delete()
+            Mecanico.objects.all().delete()
             OrdenReparacion.objects.all().delete()
             self.stdout.write(self.style.SUCCESS('Datos existentes eliminados.'))
 
             self.stdout.write(self.style.SUCCESS('Reseteando secuencias de IDs...'))
             with connection.cursor() as cursor:
-                for model in [Cliente, Vehiculo, Servicio, OrdenReparacion]:
+                for model in [Cliente, Vehiculo, Servicio, Mecanico, OrdenReparacion]:
                     table_name = model._meta.db_table
                     cursor.execute(f"UPDATE SQLITE_SEQUENCE SET SEQ=0 WHERE NAME='{table_name}';")
             self.stdout.write(self.style.SUCCESS('Secuencias de IDs reseteadas.'))
@@ -106,6 +107,21 @@ class Command(BaseCommand):
             servicios.append(servicio)
         self.stdout.write(self.style.SUCCESS('10 servicios generados.'))
 
+        # NUEVA SECCIÓN: Generar 10 mecánicos
+        self.stdout.write(self.style.SUCCESS('Generando 10 mecánicos...'))
+        mecanicos = []
+        especialidades = ['Motor', 'Transmisión', 'Frenos', 'Electricidad', 'Suspensión', 'Carrocería', 'Climatización']
+        
+        for i in range(1, 11):
+            mecanico = Mecanico.objects.create(
+                nombre=f'Mecánico{i}',
+                apellido=f'Apellido{i}',
+                especialidad=random.choice(especialidades),
+                activo=random.choice([True, False])
+            )
+            mecanicos.append(mecanico)
+        self.stdout.write(self.style.SUCCESS('10 mecánicos generados.'))
+
         self.stdout.write(self.style.SUCCESS('Generando 10 órdenes de reparación...'))
         ordenes = []
         estados = ['ingresado', 'en_progreso', 'finalizado']
@@ -118,11 +134,15 @@ class Command(BaseCommand):
             if estado_elegido == 'finalizado':
                 fecha_salida = fecha_ingreso + timedelta(days=random.randint(1, 7)) # Fecha de salida si está finalizado
 
+            # Asignar mecánico aleatorio (puede ser None)
+            mecanico_asignado = random.choice(mecanicos + [None])
+            
             orden = OrdenReparacion.objects.create(
                 vehiculo=vehiculo_elegido,
                 fecha_ingreso=fecha_ingreso,
                 fecha_salida=fecha_salida,
-                estado=estado_elegido
+                estado=estado_elegido,
+                mecanico=mecanico_asignado
             )
             servicios_asociados = random.sample(servicios, random.randint(1, 3)) # Asocia 1 a 3 servicios al azar
             orden.servicios.set(servicios_asociados)

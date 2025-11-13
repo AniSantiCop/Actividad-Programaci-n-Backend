@@ -4,18 +4,12 @@
 # a través de la interfaz web, proporcionando validación y renderizado de campos.
 
 from django import forms
-from .models import Cliente, Vehiculo, Servicio, OrdenReparacion
+from .models import Cliente, Vehiculo, Servicio, OrdenReparacion, Mecanico
 
 class ClienteForm(forms.ModelForm):
-    """
-    Formulario para el modelo Cliente.
-    Permite la creación y edición de información de clientes.
-    """
     class Meta:
-        # Define el modelo asociado y los campos a incluir en el formulario.
         model = Cliente
         fields = ['nombre', 'apellido', 'telefono', 'email']
-        # Define los widgets HTML para cada campo, aplicando clases CSS para estilo.
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control'}),
             'apellido': forms.TextInput(attrs={'class': 'form-control'}),
@@ -24,15 +18,9 @@ class ClienteForm(forms.ModelForm):
         }
 
 class VehiculoForm(forms.ModelForm):
-    """
-    Formulario para el modelo Vehiculo.
-    Permite la creación y edición de información de vehículos.
-    """
     class Meta:
-        # Define el modelo asociado y los campos a incluir en el formulario.
         model = Vehiculo
         fields = ['patente', 'marca', 'modelo', 'año', 'cliente']
-        # Define los widgets HTML para cada campo, aplicando clases CSS para estilo.
         widgets = {
             'patente': forms.TextInput(attrs={'class': 'form-control'}),
             'marca': forms.TextInput(attrs={'class': 'form-control'}),
@@ -42,34 +30,34 @@ class VehiculoForm(forms.ModelForm):
         }
 
 class ServicioForm(forms.ModelForm):
-    """
-    Formulario para el modelo Servicio.
-    Permite la creación y edición de información de servicios.
-    """
     class Meta:
-        # Define el modelo asociado y los campos a incluir en el formulario.
         model = Servicio
         fields = ['nombre', 'precio']
-        # Define los widgets HTML para cada campo, aplicando clases CSS para estilo.
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control'}),
             'precio': forms.NumberInput(attrs={'class': 'form-control', 'step': '1'}),
         }
 
-class OrdenReparacionForm(forms.ModelForm):
-    """
-    Formulario para el modelo OrdenReparacion.
-    Permite la creación y edición de órdenes de reparación.
-    """
+class MecanicoForm(forms.ModelForm):
     class Meta:
-        # Define el modelo asociado y los campos a incluir en el formulario.
+        model = Mecanico
+        fields = ['nombre', 'apellido', 'especialidad', 'activo']
+        widgets = {
+            'nombre': forms.TextInput(attrs={'class': 'form-control'}),
+            'apellido': forms.TextInput(attrs={'class': 'form-control'}),
+            'especialidad': forms.TextInput(attrs={'class': 'form-control'}),
+            'activo': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+
+class OrdenReparacionForm(forms.ModelForm):
+    class Meta:
         model = OrdenReparacion
-        fields = ['vehiculo', 'servicios', 'fecha_ingreso', 'fecha_salida', 'estado']
-        # Define los widgets HTML para cada campo, aplicando clases CSS para estilo.
+        fields = ['vehiculo', 'servicios', 'fecha_ingreso', 'fecha_salida', 'estado', 'mecanico']
         widgets = {
             'vehiculo': forms.Select(attrs={'class': 'form-control'}),
             'servicios': forms.SelectMultiple(attrs={'class': 'form-control'}),
             'fecha_ingreso': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'fecha_salida': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'estado': forms.Select(attrs={'class': 'form-control'}),
+            'mecanico': forms.Select(attrs={'class': 'form-control'}),
         }

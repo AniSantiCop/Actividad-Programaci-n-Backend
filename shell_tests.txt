@@ -30,3 +30,25 @@ import random
 # 5. Órdenes sin fecha_salida
 # Comando: OrdenReparacion.objects.filter(fecha_salida__isnull=True)
 # Resultado: <QuerySet [<OrdenReparacion: Orden N°1 - PAT1000 - en_progreso>, <OrdenReparacion: Orden N°2 - PAT0300 - en_progreso>, <OrdenReparacion: Orden N°3 - PAT0800 - ingresado>, <OrdenReparacion: Orden N°4 - PAT0100 - ingresado>, <OrdenReparacion: Orden N°5 - PAT0100 - en_progreso>, <OrdenReparacion: Orden N°7 - PAT0500 - en_progreso>, <OrdenReparacion: Orden N°8 - PAT0300 - en_progreso>, <OrdenReparacion: Orden N°10 - PAT1000 - en_progreso>]> (ejemplo, puede variar)
+
+# 6. Listar todos los mecánicos activos
+# Comando: Mecanico.objects.filter(activo=True)
+# Resultado: <QuerySet [<Mecanico: Mecánico1 Apellido1 - Motor>, <Mecanico: Mecánico3 Apellido3 - Frenos>, <Mecanico: Mecánico5 Apellido5 - Electricidad>, <Mecanico: Mecánico7 Apellido7 - Suspensión>, <Mecanico: Mecánico9 Apellido9 - Transmisión>]> (ejemplo, puede variar)
+
+# 7. Mecánicos por especialidad
+# Comando: Mecanico.objects.filter(especialidad='Motor')
+# Resultado: <QuerySet [<Mecanico: Mecánico1 Apellido1 - Motor>, <Mecanico: Mecánico4 Apellido4 - Motor>]> (ejemplo, puede variar)
+
+# 8. Órdenes asignadas a un mecánico específico
+# Comando: Mecanico.objects.get(nombre='Mecánico1').ordenes_reparacion.all()
+# Resultado: <QuerySet [<OrdenReparacion: Orden N°2 - PAT0300 - en_progreso>, <OrdenReparacion: Orden N°7 - PAT0500 - en_progreso>]> (ejemplo, puede variar)
+
+# 9. Órdenes sin mecánico asignado
+# Comando: OrdenReparacion.objects.filter(mecanico__isnull=True)
+# Resultado: <QuerySet [<OrdenReparacion: Orden N°1 - PAT1000 - en_progreso>, <OrdenReparacion: Orden N°3 - PAT0800 - ingresado>]> (ejemplo, puede variar)
+
+# 10. Crear un nuevo mecánico
+# Comando:
+# nuevo_mecanico = Mecanico.objects.create(nombre='Luis', apellido='Gonzalez', especialidad='Electricidad', activo=True)
+# print(f"Mecánico creado: {nuevo_mecanico}")
+# Resultado: Mecánico creado: Luis Gonzalez - Electricidad

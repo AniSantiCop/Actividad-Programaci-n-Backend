@@ -10,7 +10,49 @@
             <a href="{% url 'cliente_list' %}" class="btn">Gestionar Clientes</a>
             <a href="{% url 'vehiculo_list' %}" class="btn">Gestionar Vehículos</a>
             <a href="{% url 'servicio_list' %}" class="btn">Gestionar Servicios</a>
+            <a href="{% url 'mecanico_list' %}" class="btn">Gestionar Mecánicos</a>
             <a href="{% url 'orden_reparacion_list' %}" class="btn">Gestionar Órdenes de Reparación</a>
         </div>
     </div>
+
+    <style>
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+            min-width: 200px;
+            text-align: center;
+        }
+        
+        .btn:hover {
+            background-color: #0056b3;
+            color: white;
+            text-decoration: none;
+        }
+        
+        @media (max-width: 768px) {
+            .nav-links {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 80%;
+                max-width: 300px;
+            }
+        }
+    </style>
 {% endblock %}

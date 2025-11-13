@@ -4,8 +4,8 @@
 # y formularios, y renderiza una plantilla HTML para mostrar la respuesta al usuario.
 
 from django.shortcuts import render, redirect, get_object_or_404
-from .models import Cliente, Vehiculo, Servicio, OrdenReparacion
-from .forms import ClienteForm, VehiculoForm, ServicioForm, OrdenReparacionForm
+from .models import Cliente, Vehiculo, Servicio, OrdenReparacion, Mecanico  # AÑADIR Mecanico
+from .forms import ClienteForm, VehiculoForm, ServicioForm, OrdenReparacionForm, MecanicoForm  # AÑADIR MecanicoForm
 
 # --- Vista de Inicio ---
 def home(request):
@@ -161,6 +161,55 @@ def servicio_delete(request, pk):
         servicio.delete() # Elimina el servicio de la base de datos
         return redirect('servicio_list') # Redirige a la lista de servicios
     return render(request, 'gestion/servicio_confirm_delete.html', {'servicio': servicio, 'titulo': 'Eliminar Servicio'})
+
+# --- Vistas para Mecanico --- (NUEVO)
+def mecanico_list(request):
+    """
+    Lista todos los mecánicos existentes.
+    Recupera todos los objetos Mecanico de la base de datos y los pasa a la plantilla.
+    """
+    mecanicos = Mecanico.objects.all()
+    return render(request, 'gestion/mecanico_list.html', {'mecanicos': mecanicos, 'titulo': 'Listado de Mecánicos'})
+
+def mecanico_create(request):
+    """
+    Maneja la creación de un nuevo mecánico.
+    Si la solicitud es POST, procesa el formulario; de lo contrario, muestra un formulario vacío.
+    """
+    if request.method == 'POST':
+        form = MecanicoForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('mecanico_list') # Redirige a la lista de mecánicos después de guardar
+    else:
+        form = MecanicoForm() # Crea un formulario vacío para GET
+    return render(request, 'gestion/mecanico_form.html', {'form': form, 'titulo': 'Crear Mecánico'})
+
+def mecanico_update(request, pk):
+    """
+    Maneja la actualización de un mecánico existente.
+    Recupera el mecánico por su clave primaria (pk) y pre-rellena el formulario.
+    """
+    mecanico = get_object_or_404(Mecanico, pk=pk) # Obtiene el mecánico o devuelve un 404
+    if request.method == 'POST':
+        form = MecanicoForm(request.POST, instance=mecanico) # Vincula el formulario con los datos POST y la instancia existente
+        if form.is_valid():
+            form.save()
+            return redirect('mecanico_list') # Redirige a la lista de mecánicos después de actualizar
+    else:
+        form = MecanicoForm(instance=mecanico) # Crea un formulario pre-rellenado para GET
+    return render(request, 'gestion/mecanico_form.html', {'form': form, 'titulo': 'Editar Mecánico'})
+
+def mecanico_delete(request, pk):
+    """
+    Maneja la eliminación de un mecánico.
+    Muestra una página de confirmación y elimina el mecánico si la solicitud es POST.
+    """
+    mecanico = get_object_or_404(Mecanico, pk=pk) # Obtiene el mecánico o devuelve un 404
+    if request.method == 'POST':
+        mecanico.delete() # Elimina el mecánico de la base de datos
+        return redirect('mecanico_list') # Redirige a la lista de mecánicos
+    return render(request, 'gestion/mecanico_confirm_delete.html', {'mecanico': mecanico, 'titulo': 'Eliminar Mecánico'})
 
 # --- Vistas para OrdenReparacion ---
 def orden_reparacion_list(request):
